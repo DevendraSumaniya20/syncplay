@@ -63,6 +63,17 @@ export interface TrackRequestDTO {
   resolvedAt: Date | null;
 }
 
+export interface DirectMessageDTO {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  senderName: string;
+  senderAvatarUrl: string | null;
+  body: string;
+  readAt: Date | null;
+  createdAt: Date;
+}
+
 export interface FriendRequestPayload {
   id: string;
   fromUserId: string;
@@ -108,6 +119,9 @@ export interface ClientToServerEvents {
   /** Fire and forget: only interesting while it is true. */
   'chat:typing': (payload: { roomId: string }) => void;
 
+  'dm:send': (payload: { toUserId: string; body: string }, ack?: Ack<DirectMessageDTO>) => void;
+  'dm:typing': (payload: { toUserId: string }) => void;
+
   'request:create': (
     payload: { roomId: string; track: Omit<TrackDTO, 'id'> },
     ack?: Ack<TrackRequestDTO>,
@@ -142,6 +156,10 @@ export interface ServerToClientEvents {
   /** To the host alone — a pending request is actionable by one person. */
   'request:new': (payload: TrackRequestDTO) => void;
   'request:resolved': (payload: TrackRequestDTO) => void;
+
+  /** To both people in the thread, on every device either has open. */
+  'dm:message': (payload: DirectMessageDTO) => void;
+  'dm:typing': (payload: { userId: string; name: string }) => void;
 
   /** Someone asked to be your friend. Delivered to the recipient alone. */
   'friend:request': (payload: FriendRequestPayload) => void;
