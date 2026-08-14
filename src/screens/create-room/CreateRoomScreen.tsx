@@ -35,7 +35,7 @@ export function CreateRoomScreen({ navigation }: Props): React.JSX.Element {
   };
 
   return (
-    <Screen>
+    <Screen inTabs>
       <Text style={styles.title}>New room</Text>
 
       {error ? <Banner message={error} /> : null}

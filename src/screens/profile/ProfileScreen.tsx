@@ -110,7 +110,7 @@ export function ProfileScreen({ navigation }: Props): React.JSX.Element {
 
   if (!profile) {
     return (
-      <Screen>
+      <Screen inTabs>
         <View style={styles.center}>
           {error ? <Banner message={error} /> : <ActivityIndicator color={color.you} />}
         </View>
@@ -119,7 +119,7 @@ export function ProfileScreen({ navigation }: Props): React.JSX.Element {
   }
 
   return (
-    <Screen>
+    <Screen inTabs>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         {error ? <Banner message={error} /> : null}
 
