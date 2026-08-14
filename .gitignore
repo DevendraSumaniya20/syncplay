@@ -79,3 +79,5 @@ yarn-error.log
 .env.*
 !.env.example
 server/dist/
+# Uploaded avatars are user data, not source.
+server/uploads/

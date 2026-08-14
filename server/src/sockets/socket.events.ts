@@ -63,6 +63,18 @@ export interface TrackRequestDTO {
   resolvedAt: Date | null;
 }
 
+export interface FriendRequestPayload {
+  id: string;
+  fromUserId: string;
+  toUserId: string;
+  status: 'pending' | 'accepted' | 'declined' | 'cancelled';
+  message: string | null;
+  createdAt: Date;
+  respondedAt: Date | null;
+  /** The other person, whichever direction this request runs. */
+  user: { id: string; name: string; avatarUrl: string | null; bio: string | null };
+}
+
 export interface ClientToServerEvents {
   'room:join': (payload: { code: string }, ack?: Ack<RoomStatePayload>) => void;
   'room:leave': (payload: { roomId: string }, ack?: Ack<{ ok: true }>) => void;
@@ -130,6 +142,11 @@ export interface ServerToClientEvents {
   /** To the host alone — a pending request is actionable by one person. */
   'request:new': (payload: TrackRequestDTO) => void;
   'request:resolved': (payload: TrackRequestDTO) => void;
+
+  /** Someone asked to be your friend. Delivered to the recipient alone. */
+  'friend:request': (payload: FriendRequestPayload) => void;
+  /** Your request was accepted, or a crossed pair of requests closed itself. */
+  'friend:accepted': (payload: FriendRequestPayload) => void;
 
   /** To a followed host's followers when they open a public room. */
   'social:host-live': (payload: {
