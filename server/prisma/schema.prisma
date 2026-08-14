@@ -13,6 +13,7 @@ model User {
   email        String   @unique
   passwordHash String   @map("password_hash")
   avatarUrl    String?  @map("avatar_url")
+  bio          String?  @db.VarChar(200)
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
@@ -22,8 +23,64 @@ model User {
   trackRequests TrackRequest[]
   following     Follow[]       @relation("Follower")
   followers     Follow[]       @relation("Following")
+  sentRequests     FriendRequest[] @relation("RequestFrom")
+  receivedRequests FriendRequest[] @relation("RequestTo")
+  friendshipsA     Friendship[]    @relation("FriendA")
+  friendshipsB     Friendship[]    @relation("FriendB")
 
   @@map("users")
+}
+
+enum FriendRequestStatus {
+  pending
+  accepted
+  declined
+  cancelled
+
+  @@map("friend_request_status")
+}
+
+/**
+ * One row per direction, reused rather than re-created.
+ *
+ * A declined request is not deleted: keeping it means a second attempt updates
+ * a row that already exists, which is what makes "you already asked" a
+ * question the database can answer rather than a race between two inserts.
+ */
+model FriendRequest {
+  id          String              @id @default(uuid())
+  fromUserId  String              @map("from_user_id")
+  toUserId    String              @map("to_user_id")
+  status      FriendRequestStatus @default(pending)
+  message     String?             @db.VarChar(200)
+  createdAt   DateTime            @default(now()) @map("created_at")
+  respondedAt DateTime?           @map("responded_at")
+
+  from User @relation("RequestFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  to   User @relation("RequestTo", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@unique([fromUserId, toUserId])
+  @@index([toUserId, status])
+  @@map("friend_requests")
+}
+
+/**
+ * Friendship is symmetric, so it is stored once with the ids sorted — `userAId`
+ * is always the lexicographically smaller one. Two rows per friendship would
+ * mean every write is two writes and every read has to remember which side it
+ * is on; sorting makes the pair its own primary key.
+ */
+model Friendship {
+  userAId   String   @map("user_a_id")
+  userBId   String   @map("user_b_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  userA User @relation("FriendA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB User @relation("FriendB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  @@id([userAId, userBId])
+  @@index([userBId])
+  @@map("friendships")
 }
 
 /**
