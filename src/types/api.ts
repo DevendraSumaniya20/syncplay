@@ -70,6 +70,70 @@ export interface RoomState {
   serverTime: number;
 }
 
+/** Where two people stand. Incoming and outgoing are separate because the app
+ *  draws Accept for one and Cancel for the other. */
+export type FriendState = 'none' | 'friends' | 'incoming' | 'outgoing';
+
+export interface Profile {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  bio: string | null;
+  followers: number;
+  following: number;
+  friends: number;
+  isFollowing: boolean;
+  isSelf: boolean;
+  friendState: FriendState;
+  createdAt: string;
+}
+
+export interface Self extends Profile {
+  email: string;
+  pendingFriendRequests: number;
+}
+
+export interface UserSearchResult {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  bio: string | null;
+  friendState: FriendState;
+}
+
+export interface FriendRequest {
+  id: string;
+  fromUserId: string;
+  toUserId: string;
+  status: 'pending' | 'accepted' | 'declined' | 'cancelled';
+  message: string | null;
+  createdAt: string;
+  respondedAt: string | null;
+  /** The other person, whichever direction this request runs. */
+  user: { id: string; name: string; avatarUrl: string | null; bio: string | null };
+}
+
+export interface FriendSummary {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  bio: string | null;
+  friendsSince: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  roomId: string;
+  userId: string;
+  userName: string;
+  avatarUrl: string | null;
+  body: string;
+  kind: 'text' | 'reaction';
+  /** Track position when sent, in seconds. Null if nothing was playing. */
+  atPosition: number | null;
+  createdAt: string;
+}
+
 export interface SocketError {
   code: string;
   message: string;

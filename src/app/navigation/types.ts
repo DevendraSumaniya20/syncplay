@@ -24,6 +24,7 @@ export type TabParamList = {
 export type AppStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList>;
   Room: { code: string };
+  Friends: undefined;
 };
 
 /** The root only ever chooses a flow — it holds no screens of its own. */
