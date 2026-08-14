@@ -6,6 +6,7 @@ import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/error';
 import { authRouter } from './modules/auth/auth.routes';
 import { roomRouter } from './modules/rooms/room.routes';
+import { feedRouter, userRouter } from './modules/social/follow.routes';
 import { logger } from './utils/logger';
 
 export function createApp(): Express {
@@ -39,6 +40,8 @@ export function createApp(): Express {
 
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/rooms', roomRouter);
+  app.use('/api/v1/users', userRouter);
+  app.use('/api/v1/feed', feedRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

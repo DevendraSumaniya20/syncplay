@@ -39,6 +39,30 @@ export interface TrackDTO {
   duration: number | null;
 }
 
+export interface MessageDTO {
+  id: string;
+  roomId: string;
+  userId: string;
+  userName: string;
+  avatarUrl: string | null;
+  body: string;
+  kind: 'text' | 'reaction';
+  /** Track position when sent, in seconds. Null if nothing was playing. */
+  atPosition: number | null;
+  createdAt: Date;
+}
+
+export interface TrackRequestDTO {
+  id: string;
+  roomId: string;
+  userId: string;
+  userName: string;
+  status: 'pending' | 'accepted' | 'declined';
+  track: TrackDTO;
+  createdAt: Date;
+  resolvedAt: Date | null;
+}
+
 export interface ClientToServerEvents {
   'room:join': (payload: { code: string }, ack?: Ack<RoomStatePayload>) => void;
   'room:leave': (payload: { roomId: string }, ack?: Ack<{ ok: true }>) => void;
@@ -57,6 +81,28 @@ export interface ClientToServerEvents {
   'playback:report-duration': (
     payload: { roomId: string; trackId: string; duration: number },
     ack?: Ack<PlaybackStateDTO | null>,
+  ) => void;
+
+  'chat:send': (
+    payload: {
+      roomId: string;
+      body: string;
+      kind?: 'text' | 'reaction';
+      /** Where the track was when this was sent — the client knows, the server would guess. */
+      atPosition?: number;
+    },
+    ack?: Ack<MessageDTO>,
+  ) => void;
+  /** Fire and forget: only interesting while it is true. */
+  'chat:typing': (payload: { roomId: string }) => void;
+
+  'request:create': (
+    payload: { roomId: string; track: Omit<TrackDTO, 'id'> },
+    ack?: Ack<TrackRequestDTO>,
+  ) => void;
+  'request:resolve': (
+    payload: { roomId: string; requestId: string; accept: boolean },
+    ack?: Ack<TrackRequestDTO>,
   ) => void;
 }
 
@@ -77,6 +123,22 @@ export interface ServerToClientEvents {
   'playback:track-changed': (payload: { playback: PlaybackStateDTO; track: TrackDTO }) => void;
   /** Periodic drift-correction beacon. Not a command — clients decide how to converge. */
   'room:sync': (payload: PlaybackStateDTO) => void;
+
+  'chat:message': (payload: MessageDTO) => void;
+  'chat:typing': (payload: { roomId: string; userId: string; name: string }) => void;
+
+  /** To the host alone — a pending request is actionable by one person. */
+  'request:new': (payload: TrackRequestDTO) => void;
+  'request:resolved': (payload: TrackRequestDTO) => void;
+
+  /** To a followed host's followers when they open a public room. */
+  'social:host-live': (payload: {
+    hostUserId: string;
+    hostName: string;
+    roomId: string;
+    code: string;
+    roomName: string;
+  }) => void;
 }
 
 export interface TimePongPayload {
@@ -103,3 +165,13 @@ export interface SocketData {
 }
 
 export const roomChannel = (roomId: string): string => `room:${roomId}`;
+
+/**
+ * A channel per person, joined on connect.
+ *
+ * Rooms address a place; this addresses a human across whatever devices they
+ * have open. It is what lets the server tell a host about a request without
+ * telling the room, and it is the foundation direct messages and notifications
+ * would both build on.
+ */
+export const userChannel = (userId: string): string => `user:${userId}`;

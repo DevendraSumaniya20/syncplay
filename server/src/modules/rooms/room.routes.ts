@@ -2,8 +2,10 @@ import { Router } from 'express';
 import { requireAuth } from '../../middleware/auth';
 import { rateLimit } from '../../middleware/rateLimit';
 import { validateBody } from '../../middleware/validate';
+import * as chatController from '../chat/chat.controller';
 import * as playbackController from '../playback/playback.controller';
 import { setTrackSchema } from '../playback/playback.schema';
+import * as requestController from '../requests/request.controller';
 import * as controller from './room.controller';
 import { createRoomSchema, joinRoomSchema, transferHostSchema } from './room.schema';
 
@@ -28,6 +30,9 @@ roomRouter.post(
   validateBody(transferHostSchema),
   controller.transferHost,
 );
+
+roomRouter.get('/:roomId/messages', chatController.list);
+roomRouter.get('/:roomId/requests', requestController.list);
 
 roomRouter.get('/:roomId/track', playbackController.getTrack);
 roomRouter.post(
