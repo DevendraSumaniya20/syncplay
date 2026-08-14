@@ -16,10 +16,32 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  hostedRooms Room[]       @relation("RoomHost")
-  memberships RoomMember[]
+  hostedRooms   Room[]         @relation("RoomHost")
+  memberships   RoomMember[]
+  messages      Message[]
+  trackRequests TrackRequest[]
+  following     Follow[]       @relation("Follower")
+  followers     Follow[]       @relation("Following")
 
   @@map("users")
+}
+
+/**
+ * Not mutual, and needs no approval. The pair is the identity — a composite key
+ * makes following twice impossible in the database rather than in a service
+ * that might forget to check.
+ */
+model Follow {
+  followerId  String   @map("follower_id")
+  followingId String   @map("following_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  follower  User @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+  @@map("follows")
 }
 
 enum RoomStatus {
@@ -40,12 +62,80 @@ model Room {
   createdAt  DateTime   @default(now()) @map("created_at")
   updatedAt  DateTime   @updatedAt @map("updated_at")
 
-  host    User         @relation("RoomHost", fields: [hostUserId], references: [id], onDelete: Cascade)
-  members RoomMember[]
-  history RoomHistory[]
+  host     User           @relation("RoomHost", fields: [hostUserId], references: [id], onDelete: Cascade)
+  members  RoomMember[]
+  history  RoomHistory[]
+  messages Message[]
+  requests TrackRequest[]
 
   @@index([status])
   @@map("rooms")
+}
+
+enum MessageKind {
+  text
+  reaction
+
+  @@map("message_kind")
+}
+
+/**
+ * Chat, scoped to the life of a room.
+ *
+ * `atPosition` is where the track was when this was sent, and it is the reason
+ * a reaction is a kind of message rather than a second table: a reaction is a
+ * message that happens to be one emoji long and anchored to a second. It is
+ * also what lets a late joiner see the room's reactions arrive as they reach
+ * each timestamp, which is a thing only an app that knows everyone's position
+ * can do.
+ */
+model Message {
+  id         String      @id @default(uuid())
+  roomId     String      @map("room_id")
+  userId     String      @map("user_id")
+  body       String      @db.VarChar(500)
+  kind       MessageKind @default(text)
+  atPosition Float?      @map("at_position")
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, createdAt])
+  @@map("messages")
+}
+
+enum RequestStatus {
+  pending
+  accepted
+  declined
+
+  @@map("request_status")
+}
+
+/**
+ * A member proposing a track to the host.
+ *
+ * The transport stays host-only for the reason it always was — playback is a
+ * room-level decision — but a member with no way to ask for anything is a
+ * listener in someone else's room. A request is a proposal to run a command the
+ * host already has.
+ */
+model TrackRequest {
+  id         String        @id @default(uuid())
+  roomId     String        @map("room_id")
+  userId     String        @map("user_id")
+  trackId    String        @map("track_id")
+  status     RequestStatus @default(pending)
+  createdAt  DateTime      @default(now()) @map("created_at")
+  resolvedAt DateTime?     @map("resolved_at")
+
+  room  Room  @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track Track @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, status])
+  @@map("track_requests")
 }
 
 enum MemberRole {
@@ -89,7 +179,8 @@ model Track {
   duration   Float?
   createdAt  DateTime    @default(now()) @map("created_at")
 
-  history RoomHistory[]
+  history  RoomHistory[]
+  requests TrackRequest[]
 
   @@unique([source, externalId])
   @@map("tracks")

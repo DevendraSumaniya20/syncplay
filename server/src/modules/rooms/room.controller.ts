@@ -1,18 +1,55 @@
 import type { NextFunction, Request, Response } from 'express';
+import { prisma } from '../../database/prisma';
 import { getUserId } from '../../middleware/auth';
-import { roomChannel } from '../../sockets/socket.events';
+import { roomChannel, userChannel } from '../../sockets/socket.events';
 import { getIO } from '../../sockets/socket.server';
 import { evictUserFromRoom } from '../../sockets/socket.rooms';
+import { logger } from '../../utils/logger';
 import { clearState } from '../playback/playback.service';
+import * as followService from '../social/follow.service';
 import { clearRoomPresence, clearUserPresence } from './room.presence';
 import * as roomService from './room.service';
 
 export async function create(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const room = await roomService.createRoom(getUserId(req), req.body);
+    const userId = getUserId(req);
+    const room = await roomService.createRoom(userId, req.body);
     res.status(201).json({ room });
+
+    // After the response: a follower notification is a courtesy, and the person
+    // creating the room should not wait on it — or fail because of it.
+    if (!room.isPrivate) void announceToFollowers(userId, room);
   } catch (err) {
     next(err);
+  }
+}
+
+/**
+ * Tells the host's followers that a public room just opened.
+ *
+ * Private rooms are silent. Their code is the only thing keeping them private,
+ * so announcing one would undo the setting the host just chose.
+ */
+async function announceToFollowers(hostUserId: string, room: roomService.RoomDTO): Promise<void> {
+  try {
+    const [followerIds, host] = await Promise.all([
+      followService.getFollowerIds(hostUserId),
+      prisma.user.findUnique({ where: { id: hostUserId }, select: { name: true } }),
+    ]);
+    if (followerIds.length === 0 || !host) return;
+
+    const io = getIO();
+    for (const followerId of followerIds) {
+      io.to(userChannel(followerId)).emit('social:host-live', {
+        hostUserId,
+        hostName: host.name,
+        roomId: room.id,
+        code: room.code,
+        roomName: room.name,
+      });
+    }
+  } catch (err) {
+    logger.debug({ err, hostUserId }, 'Could not announce room to followers');
   }
 }
 
