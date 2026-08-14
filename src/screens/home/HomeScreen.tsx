@@ -1,32 +1,22 @@
 import React from 'react';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../components/ui/Button';
 import { Screen } from '../../components/ui/Screen';
 import { useAuthStore } from '../../store/auth';
 import { color, font, space } from '../../theme';
-import type { RootStackParamList } from '../../app/navigation/types';
+import { TAB_ROUTES } from '../../app/navigation/routes';
+import type { TabScreenProps } from '../../app/navigation/types';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
+type Props = TabScreenProps<typeof TAB_ROUTES.home>;
 
 export function HomeScreen({ navigation }: Props): React.JSX.Element {
   const user = useAuthStore(state => state.user);
-  const signOut = useAuthStore(state => state.signOut);
 
   return (
     <Screen>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.eyebrow}>Signed in</Text>
-          <Text style={styles.name}>{user?.name ?? ''}</Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void signOut()}
-          hitSlop={10}
-          style={({ pressed }) => pressed && styles.pressed}>
-          <Text style={styles.signOut}>Sign out</Text>
-        </Pressable>
+        <Text style={styles.eyebrow}>Signed in</Text>
+        <Text style={styles.name}>{user?.name ?? ''}</Text>
       </View>
 
       <View style={styles.body}>
@@ -36,12 +26,17 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
         </Text>
       </View>
 
+      {/*
+        These two buttons are also tabs. Keeping them here is not duplication:
+        the tab bar is how you switch tasks, and this is how the empty-handed
+        first launch tells you what the app is for.
+      */}
       <View style={styles.actions}>
-        <Button label="Create a room" onPress={() => navigation.navigate('CreateRoom')} />
+        <Button label="Create a room" onPress={() => navigation.navigate(TAB_ROUTES.create)} />
         <Button
           label="Join with a code"
           variant="secondary"
-          onPress={() => navigation.navigate('JoinRoom')}
+          onPress={() => navigation.navigate(TAB_ROUTES.join)}
         />
       </View>
     </Screen>
@@ -49,12 +44,7 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    paddingVertical: space.lg,
-  },
+  header: { paddingVertical: space.lg },
   eyebrow: {
     fontFamily: font.mono,
     fontSize: 10,
@@ -68,13 +58,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     color: color.bone,
-  },
-  signOut: {
-    fontFamily: font.mono,
-    fontSize: 11,
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    color: color.boneDim,
   },
   body: { flex: 1, justifyContent: 'center' },
   headline: {
@@ -94,5 +77,4 @@ const styles = StyleSheet.create({
     maxWidth: 320,
   },
   actions: { gap: space.md, paddingBottom: space.lg },
-  pressed: { opacity: 0.6 },
 });
