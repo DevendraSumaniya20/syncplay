@@ -36,7 +36,7 @@ export function RecentScreen({ navigation }: Props): React.JSX.Element {
   }, []);
 
   return (
-    <Screen>
+    <Screen inTabs>
       <View style={styles.header}>
         <View>
           <Text style={styles.eyebrow}>On this device</Text>

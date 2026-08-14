@@ -1,6 +1,7 @@
 import React from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabIcon, type TabIconName } from '../../components/ui/TabIcon';
 import { HomeScreen } from '../../screens/home/HomeScreen';
 import { CreateRoomScreen } from '../../screens/create-room/CreateRoomScreen';
@@ -35,14 +36,30 @@ const renderIcon =
  * every single use. Amber marks the active tab — the same "this one is live"
  * meaning it carries everywhere else.
  */
+/** The bar itself, above whatever the system puts below it. */
+const BAR_HEIGHT = 64;
+
 export function BottomTabs(): React.JSX.Element {
+  const insets = useSafeAreaInsets();
+
+  /*
+   * The bar grows by the bottom inset rather than standing at a fixed height.
+   *
+   * That inset is 0 on a phone with gesture navigation, ~48dp on one with the
+   * three-button bar, and ~34pt on a Face ID iPhone. A fixed height is correct
+   * on exactly one of those and hides the tabs behind the system bar on the
+   * others — which is what a three-button phone was showing.
+   */
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: color.you,
         tabBarInactiveTintColor: color.boneFaint,
-        tabBarStyle: styles.bar,
+        // The inset pads the bar, not the item. Padding the item shrinks the box
+        // the icon and label share, and the label is what gets dropped.
+        tabBarStyle: [styles.bar, { height: BAR_HEIGHT + insets.bottom, paddingBottom: insets.bottom }],
+        tabBarShowLabel: true,
         tabBarLabelStyle: styles.label,
         tabBarItemStyle: styles.item,
         tabBarLabel: TAB_LABELS[route.name],
@@ -62,10 +79,11 @@ const styles = StyleSheet.create({
     backgroundColor: color.ink,
     borderTopColor: color.line,
     borderTopWidth: StyleSheet.hairlineWidth,
-    height: Platform.select({ ios: 88, default: 64 }),
     paddingTop: 8,
   },
-  item: { paddingVertical: 4 },
+  // A little below the label too, so it does not sit flush against the system
+  // bar on a three-button phone.
+  item: { paddingTop: 6, paddingBottom: 6 },
   label: {
     fontFamily: type.timecode.fontFamily,
     fontSize: 10,
