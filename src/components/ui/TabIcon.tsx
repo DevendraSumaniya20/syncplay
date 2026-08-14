@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-export type TabIconName = 'home' | 'create' | 'join' | 'recent' | 'profile';
+export type TabIconName = 'home' | 'create' | 'join' | 'recent' | 'messages' | 'profile';
 
 interface TabIconProps {
   name: TabIconName;
@@ -54,6 +54,15 @@ export function TabIcon({ name, color }: TabIconProps): React.JSX.Element {
           <View style={[styles.ring, { borderColor: color }]} />
           <View style={[styles.handMinute, { backgroundColor: color }]} />
           <View style={[styles.handHour, { backgroundColor: color }]} />
+        </View>
+      );
+
+    // A speech bubble: rounded box with one corner pulled down into a tail.
+    case 'messages':
+      return (
+        <View style={styles.box}>
+          <View style={[styles.bubble, { borderColor: color }]} />
+          <View style={[styles.bubbleTail, { borderTopColor: color }]} />
         </View>
       );
 
@@ -115,6 +124,27 @@ const styles = StyleSheet.create({
     height: STROKE,
     borderRadius: STROKE,
     left: SIZE / 2,
+  },
+
+  bubble: {
+    position: 'absolute',
+    top: 2,
+    width: SIZE - 3,
+    height: SIZE - 8,
+    borderRadius: 5,
+    borderWidth: STROKE,
+  },
+  bubbleTail: {
+    position: 'absolute',
+    bottom: 1,
+    left: 5,
+    width: 0,
+    height: 0,
+    borderLeftWidth: 3,
+    borderRightWidth: 3,
+    borderTopWidth: 5,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
   },
 
   head: {

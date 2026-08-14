@@ -121,6 +121,26 @@ export interface FriendSummary {
   friendsSince: string;
 }
 
+export interface DirectMessage {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  senderName: string;
+  senderAvatarUrl: string | null;
+  body: string;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export interface Conversation {
+  id: string;
+  /** The person on the other end — you already know who you are. */
+  user: { id: string; name: string; avatarUrl: string | null };
+  lastMessage: { body: string; senderId: string; createdAt: string } | null;
+  unread: number;
+  lastMessageAt: string;
+}
+
 export interface ChatMessage {
   id: string;
   roomId: string;
