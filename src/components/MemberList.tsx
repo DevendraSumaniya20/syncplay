@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { color, font, label as labelStyle, space } from '../theme';
+import { color, label as labelStyle, space, type } from '../theme';
 import type { Member } from '../types/api';
 import { formatLastSeen } from '../utils/time';
 
@@ -23,8 +23,17 @@ export function MemberList({ members, currentUserId }: MemberListProps): React.J
 
       {members.map(member => (
         <View key={member.userId} style={styles.row}>
+          {/*
+            The same legend the ring uses: warm is this device, cool is everyone
+            else, hollow is nobody currently listening.
+          */}
           <View
-            style={[styles.dot, { backgroundColor: member.isOnline ? color.amber : color.line }]}
+            style={[
+              styles.dot,
+              !member.isOnline
+                ? styles.dotOffline
+                : { backgroundColor: member.userId === currentUserId ? color.you : color.room },
+            ]}
           />
           <Text style={[styles.name, !member.isOnline && styles.nameOffline]} numberOfLines={1}>
             {member.name}
@@ -49,7 +58,7 @@ const styles = StyleSheet.create({
     marginBottom: space.md,
   },
   label: labelStyle,
-  count: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1, color: color.boneFaint },
+  count: { ...type.timecode, fontSize: 11, color: color.boneFaint },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -59,14 +68,9 @@ const styles = StyleSheet.create({
     borderTopColor: color.line,
   },
   dot: { width: 7, height: 7, borderRadius: 4 },
-  name: { flex: 1, fontFamily: font.sans, fontSize: 15, color: color.bone },
+  dotOffline: { backgroundColor: 'transparent', borderWidth: 1, borderColor: color.line },
+  name: { flex: 1, ...type.body, color: color.bone },
   nameOffline: { color: color.boneFaint },
-  host: {
-    fontFamily: font.mono,
-    fontSize: 10,
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    color: color.amber,
-  },
-  lastSeen: { fontFamily: font.mono, fontSize: 11, color: color.boneFaint },
+  host: { ...type.label, fontSize: 10, letterSpacing: 1.4, color: color.you },
+  lastSeen: { ...type.timecode, fontSize: 11, color: color.boneFaint },
 });

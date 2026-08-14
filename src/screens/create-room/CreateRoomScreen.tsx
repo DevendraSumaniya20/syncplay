@@ -6,7 +6,7 @@ import { Screen } from '../../components/ui/Screen';
 import { TextField } from '../../components/ui/TextField';
 import { errorMessage } from '../../services/api/client';
 import { createRoom } from '../../services/api/rooms';
-import { color, font, label as labelStyle, radius, space } from '../../theme';
+import { color, label as labelStyle, radius, space, type } from '../../theme';
 import { APP_ROUTES, TAB_ROUTES } from '../../app/navigation/routes';
 import type { TabScreenProps } from '../../app/navigation/types';
 
@@ -95,7 +95,7 @@ function Choice({ title, detail, selected, onPress }: ChoiceProps): React.JSX.El
 
 const styles = StyleSheet.create({
   title: {
-    fontFamily: font.sansMedium,
+    fontFamily: type.display.fontFamily,
     fontSize: 32,
     fontWeight: '700',
     letterSpacing: -1,
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     borderColor: color.line,
     backgroundColor: color.panel,
   },
-  choiceSelected: { borderColor: color.amber },
+  choiceSelected: { borderColor: color.you },
   radio: {
     width: 16,
     height: 16,
@@ -122,9 +122,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.boneFaint,
   },
-  radioSelected: { borderColor: color.amber, backgroundColor: color.amber },
+  radioSelected: { borderColor: color.you, backgroundColor: color.you },
   choiceText: { flex: 1 },
-  choiceTitle: { fontFamily: font.sansMedium, fontSize: 15, fontWeight: '600', color: color.bone },
-  choiceDetail: { marginTop: 2, fontFamily: font.sans, fontSize: 13, color: color.boneDim },
+  choiceTitle: { fontFamily: type.display.fontFamily, fontSize: 15, fontWeight: '600', color: color.bone },
+  choiceDetail: { marginTop: 2, fontFamily: type.body.fontFamily, fontSize: 13, color: color.boneDim },
   spacer: { flex: 1 },
 });

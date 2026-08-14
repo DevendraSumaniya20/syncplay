@@ -7,7 +7,7 @@ import { Screen } from '../../components/ui/Screen';
 import { TextField } from '../../components/ui/TextField';
 import { errorMessage } from '../../services/api/client';
 import { useAuthStore } from '../../store/auth';
-import { color, font, space } from '../../theme';
+import { color, space, type } from '../../theme';
 import type { AuthStackParamList } from '../../app/navigation/types';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'SignUp'>;
@@ -78,7 +78,7 @@ export function SignUpScreen({ navigation }: Props): React.JSX.Element {
 const styles = StyleSheet.create({
   flex: { flex: 1, justifyContent: 'center' },
   title: {
-    fontFamily: font.sansMedium,
+    fontFamily: type.display.fontFamily,
     fontSize: 32,
     fontWeight: '700',
     letterSpacing: -1,
@@ -86,5 +86,5 @@ const styles = StyleSheet.create({
     marginBottom: space.xl,
   },
   altAction: { marginTop: space.lg, alignItems: 'center', paddingVertical: space.sm },
-  altText: { fontFamily: font.sans, fontSize: 14, color: color.boneDim },
+  altText: { fontFamily: type.body.fontFamily, fontSize: 14, color: color.boneDim },
 });

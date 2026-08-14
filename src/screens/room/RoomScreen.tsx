@@ -15,8 +15,8 @@ import { InviteBar } from '../../components/InviteBar';
 import { MemberList } from '../../components/MemberList';
 import { RoomHeader } from '../../components/RoomHeader';
 import { TrackInfo } from '../../components/TrackInfo';
+import { PhaseRing } from '../../components/Player/PhaseRing';
 import { PlayerControls } from '../../components/Player/PlayerControls';
-import { SyncTimeline } from '../../components/Player/SyncTimeline';
 import { TrackPickerSheet } from '../../components/Player/TrackPickerSheet';
 import { YouTubeStage } from '../../components/Player/YouTubeStage';
 import { Banner } from '../../components/ui/Banner';
@@ -29,7 +29,7 @@ import { getCurrentTrack } from '../../services/api/rooms';
 import { joinRoom, leaveRoom, request } from '../../services/socket/socket';
 import { useAuthStore } from '../../store/auth';
 import { useRoomStore } from '../../store/room';
-import { color, font, space } from '../../theme';
+import { color, space, type } from '../../theme';
 import { rememberRoom } from '../../services/storage';
 import type { AppStackParamList } from '../../app/navigation/types';
 
@@ -173,7 +173,7 @@ export function RoomScreen({ navigation, route }: Props): React.JSX.Element {
     return (
       <Screen>
         <View style={styles.center}>
-          <ActivityIndicator color={color.amber} />
+          <ActivityIndicator color={color.you} />
           <Text style={styles.joining}>Joining {code}</Text>
         </View>
       </Screen>
@@ -192,6 +192,9 @@ export function RoomScreen({ navigation, route }: Props): React.JSX.Element {
   }
 
   const stageWidth = width - space.lg * 2;
+  // Floors at 240 so the instrument survives a 320px screen with the skip
+  // circles still clear of it.
+  const ringSize = Math.max(240, Math.min(300, stageWidth - 72));
   const videoId = playback?.source === 'youtube' ? playback.externalId : null;
 
   return (
@@ -237,23 +240,34 @@ export function RoomScreen({ navigation, route }: Props): React.JSX.Element {
         )}
 
         <View style={styles.info}>
-          <TrackInfo track={track} />
-          <SyncTimeline
+          <TrackInfo track={track} isHost={isHost} />
+        </View>
+
+        <View style={styles.transport}>
+          {/*
+            The skip circles sit behind the ring in the layout and either side
+            of it on screen, so the ring keeps the centre of the transport and
+            the two jumps stay a thumb's width from its edge.
+          */}
+          {isHost ? (
+            <View style={styles.skipRow} pointerEvents="box-none">
+              <PlayerControls
+                disabled={!playback?.trackId}
+                onSeekBy={seconds => void seekBy(seconds)}
+              />
+            </View>
+          ) : null}
+
+          <PhaseRing
             position={displayPosition}
             duration={track?.duration ?? null}
             driftMs={driftMs}
             status={status}
-          />
-        </View>
-
-        <View style={styles.controls}>
-          <PlayerControls
             isPlaying={Boolean(playback?.isPlaying)}
             isHost={isHost}
             disabled={!playback?.trackId}
-            onPlayPause={() => void togglePlayback()}
-            onSeekBy={seconds => void seekBy(seconds)}
-            onResync={resync}
+            size={ringSize}
+            onPress={() => (isHost ? void togglePlayback() : resync())}
           />
 
           {isHost ? (
@@ -282,13 +296,7 @@ export function RoomScreen({ navigation, route }: Props): React.JSX.Element {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
-  joining: {
-    fontFamily: font.mono,
-    fontSize: 12,
-    letterSpacing: 1.6,
-    textTransform: 'uppercase',
-    color: color.boneDim,
-  },
+  joining: { ...type.label, fontSize: 12, color: color.boneDim },
   scroll: { paddingBottom: space.xxl },
   emptyStage: {
     alignItems: 'center',
@@ -298,22 +306,17 @@ const styles = StyleSheet.create({
     borderColor: color.line,
     backgroundColor: color.panel,
   },
-  emptyStageText: {
-    fontFamily: font.mono,
-    fontSize: 11,
-    letterSpacing: 1.6,
-    textTransform: 'uppercase',
-    color: color.boneFaint,
-  },
+  emptyStageText: { ...type.label, color: color.boneFaint },
   info: { paddingTop: space.xl },
-  controls: { paddingTop: space.xl, gap: space.lg, alignItems: 'center' },
-  changeTrack: { paddingVertical: space.sm, paddingHorizontal: space.md },
-  changeTrackLabel: {
-    fontFamily: font.mono,
-    fontSize: 11,
-    letterSpacing: 1.6,
-    textTransform: 'uppercase',
-    color: color.amber,
+  transport: { paddingTop: space.xl, gap: space.lg, alignItems: 'center' },
+  skipRow: {
+    position: 'absolute',
+    top: space.xl + 92,
+    left: 0,
+    right: 0,
+    zIndex: 1,
   },
+  changeTrack: { paddingVertical: space.sm, paddingHorizontal: space.md },
+  changeTrackLabel: { ...type.label, color: color.you },
   pressed: { opacity: 0.6 },
 });

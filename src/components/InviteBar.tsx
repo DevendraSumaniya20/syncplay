@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, font, radius, space } from '../theme';
+import { color, radius, space, type } from '../theme';
 
 interface InviteBarProps {
   code: string;
@@ -15,7 +15,7 @@ interface InviteBarProps {
 export function InviteBar({ code, onShare }: InviteBarProps): React.JSX.Element {
   return (
     <View style={styles.wrapper}>
-      <Text style={styles.prompt}>You're the only one here</Text>
+      <Text style={styles.prompt}>Nobody else is here yet</Text>
 
       <Pressable
         accessibilityRole="button"
@@ -25,7 +25,7 @@ export function InviteBar({ code, onShare }: InviteBarProps): React.JSX.Element 
         <Text style={styles.code}>{code}</Text>
       </Pressable>
 
-      <Text style={styles.hint}>Give this code to whoever is listening with you</Text>
+      <Text style={styles.hint}>Send this code to whoever is listening with you</Text>
     </View>
   );
 }
@@ -41,22 +41,17 @@ const styles = StyleSheet.create({
     backgroundColor: color.panel,
     marginBottom: space.md,
   },
-  prompt: {
-    fontFamily: font.mono,
-    fontSize: 10,
-    letterSpacing: 1.8,
-    textTransform: 'uppercase',
-    color: color.boneFaint,
-  },
+  prompt: { ...type.label, fontSize: 10, letterSpacing: 1.8, color: color.boneFaint },
   codeRow: { paddingVertical: space.sm },
   code: {
-    fontFamily: font.mono,
+    ...type.code,
     fontSize: 34,
+    lineHeight: 40,
     letterSpacing: 8,
     // The trailing letter-space would otherwise push the code off centre.
     marginLeft: 8,
-    color: color.amber,
+    color: color.bone,
   },
-  hint: { fontFamily: font.sans, fontSize: 13, color: color.boneDim, textAlign: 'center' },
+  hint: { ...type.body, fontSize: 13, color: color.boneDim, textAlign: 'center' },
   pressed: { opacity: 0.7 },
 });

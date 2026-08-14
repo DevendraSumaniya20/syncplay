@@ -5,7 +5,7 @@ import { Screen } from '../../components/ui/Screen';
 import { API_URL } from '../../config';
 import { getClockOffsetMs, measureClockOffset } from '../../services/socket/socket';
 import { useAuthStore } from '../../store/auth';
-import { color, font, radius, space } from '../../theme';
+import { color, radius, space, type } from '../../theme';
 
 /**
  * The account, and the two numbers that explain the app's behaviour when it
@@ -104,12 +104,12 @@ const styles = StyleSheet.create({
     borderColor: color.line,
     marginBottom: space.sm,
   },
-  initial: { fontFamily: font.sansMedium, fontSize: 28, fontWeight: '700', color: color.amber },
-  name: { fontFamily: font.sansMedium, fontSize: 22, fontWeight: '700', color: color.bone },
-  email: { fontFamily: font.sans, fontSize: 14, color: color.boneDim },
+  initial: { fontFamily: type.display.fontFamily, fontSize: 28, fontWeight: '700', color: color.you },
+  name: { fontFamily: type.display.fontFamily, fontSize: 22, fontWeight: '700', color: color.bone },
+  email: { fontFamily: type.body.fontFamily, fontSize: 14, color: color.boneDim },
 
   sectionLabel: {
-    fontFamily: font.mono,
+    fontFamily: type.timecode.fontFamily,
     fontSize: 11,
     letterSpacing: 1.6,
     textTransform: 'uppercase',
@@ -128,12 +128,12 @@ const styles = StyleSheet.create({
     gap: space.md,
     padding: space.md,
   },
-  rowLabel: { fontFamily: font.sans, fontSize: 15, color: color.boneDim },
-  rowValue: { fontFamily: font.mono, fontSize: 13, letterSpacing: 0.8, color: color.bone, flexShrink: 1 },
+  rowLabel: { fontFamily: type.body.fontFamily, fontSize: 15, color: color.boneDim },
+  rowValue: { fontFamily: type.timecode.fontFamily, fontSize: 13, letterSpacing: 0.8, color: color.bone, flexShrink: 1 },
   divider: { height: 1, backgroundColor: color.line },
 
   note: {
-    fontFamily: font.sans,
+    fontFamily: type.body.fontFamily,
     fontSize: 13,
     lineHeight: 20,
     color: color.boneFaint,

@@ -62,6 +62,12 @@ places where the app has stopped talking about sync entirely.
 
 ## 3. Type
 
+> **Shipped on platform faces.** The three families below are the direction; the app
+> currently renders them as System / System / Menlo-or-monospace, mapped in `src/theme.ts`
+> as `font.display`, `font.body`, `font.data`. Every screen reads those three values, so
+> dropping the real .ttf files into `assets/fonts`, listing them in
+> `react-native.config.js` and changing three strings is the whole swap.
+
 | Role | Face | Why |
 | --- | --- | --- |
 | Display | **Bricolage Grotesque** | A variable grotesque with a real width axis. The wordmark and the room name can stretch to fill their measure, which is a typographic gesture no static face can make. Used in exactly two places so it stays a gesture and not a texture. |
@@ -115,8 +121,8 @@ instrument that answers three questions at a glance: *how far into the track are
 o'clock in `room`. Progress is the room's position, never this device's, so two phones
 side by side draw the same arc even mid-correction.
 
-**Inner ring — who is where.** A 1px `line` circle 14px inside the arc. Each listener is
-a 6px tick. 12 o'clock is the room's playhead. A listener's angle is their drift:
+**Inner ring — who is where.** A 1px `line` circle 14px inside the arc. 12 o'clock is the
+room's playhead, and a tick's angle is its drift:
 
 ```
 angle = clamp(driftSeconds / 2, -1, 1) × 30°
@@ -126,9 +132,16 @@ angle = clamp(driftSeconds / 2, -1, 1) × 30°
 shared listen stops feeling shared, so the ring spends its whole resolution on the range
 that matters instead of wasting it on drift nobody can hear.
 
-- Your tick is `you`, 7px, drawn last so it sits on top.
-- Everyone else is `room`, 5px, at 70% opacity.
-- Locked listeners stack at 12 o'clock — the collapse.
+- The room's mark is `room`, 5px, fixed at 12 o'clock.
+- Your tick is `you`, 8px, drawn last so it sits on top of that mark rather than behind it.
+- Locked, the two stack — the collapse.
+
+> **Built as one tick, not one per listener.** This section first called for a tick per
+> person in the room. The server does not support it: it broadcasts one clock for the room,
+> not a reading per device, so every other listener's tick would be invented. The ring
+> therefore plots this device against the room, and the member list carries who else is
+> present. Restoring the original idea needs each client to report its measured drift on
+> the heartbeat it already sends, and the server to fan those readings out with room state.
 
 **Centre — the control.** A 92px disc.
 

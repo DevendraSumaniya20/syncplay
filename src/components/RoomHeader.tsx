@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, font, space } from '../theme';
+import { color, space, type } from '../theme';
 
 interface RoomHeaderProps {
   name: string;
@@ -43,8 +43,9 @@ export function RoomHeader({
         </Pressable>
       </View>
 
+      {/* Cool, because being live is a fact about the room rather than this device. */}
       <View style={styles.lampWrapper}>
-        <View style={[styles.lamp, { backgroundColor: isLive ? color.amber : color.line }]} />
+        <View style={[styles.lamp, { backgroundColor: isLive ? color.room : color.line }]} />
         <Text style={[styles.lampLabel, isLive && styles.lampLabelLive]}>
           {isLive ? 'on air' : 'idle'}
         </Text>
@@ -60,32 +61,15 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingVertical: space.md,
   },
-  back: { color: color.bone, fontSize: 34, lineHeight: 36, fontFamily: font.sans },
+  back: { color: color.bone, fontSize: 34, lineHeight: 36, fontFamily: type.body.fontFamily },
   middle: { flex: 1 },
-  name: { color: color.bone, fontFamily: font.sansMedium, fontSize: 17, fontWeight: '600' },
+  name: { ...type.title, fontSize: 18, color: color.bone },
   codeChip: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm, marginTop: 3 },
-  code: {
-    color: color.amber,
-    fontFamily: font.mono,
-    fontSize: 15,
-    letterSpacing: 3,
-  },
-  share: {
-    color: color.boneFaint,
-    fontFamily: font.mono,
-    fontSize: 10,
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-  },
+  code: { ...type.code, fontSize: 15, letterSpacing: 3, color: color.bone },
+  share: { ...type.label, fontSize: 10, letterSpacing: 1.4, color: color.boneFaint },
   lampWrapper: { alignItems: 'flex-end', gap: space.xs },
   lamp: { width: 8, height: 8, borderRadius: 4 },
-  lampLabel: {
-    fontFamily: font.mono,
-    fontSize: 9,
-    letterSpacing: 1.6,
-    textTransform: 'uppercase',
-    color: color.boneFaint,
-  },
-  lampLabelLive: { color: color.amber },
+  lampLabel: { ...type.label, fontSize: 9, color: color.boneFaint },
+  lampLabelLive: { color: color.room },
   pressed: { opacity: 0.6 },
 });
