@@ -30,9 +30,10 @@ import { joinRoom, leaveRoom, request } from '../../services/socket/socket';
 import { useAuthStore } from '../../store/auth';
 import { useRoomStore } from '../../store/room';
 import { color, font, space } from '../../theme';
-import type { RootStackParamList } from '../../app/navigation/types';
+import { rememberRoom } from '../../services/storage';
+import type { AppStackParamList } from '../../app/navigation/types';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Room'>;
+type Props = NativeStackScreenProps<AppStackParamList, 'Room'>;
 
 export function RoomScreen({ navigation, route }: Props): React.JSX.Element {
   const { code } = route.params;
@@ -65,6 +66,10 @@ export function RoomScreen({ navigation, route }: Props): React.JSX.Element {
         const state = await joinRoom(code);
         if (cancelled) return;
         applyRoomState(state);
+
+        // Recorded only after the server accepts the join, so the Recent tab
+        // never offers a room this device was refused.
+        void rememberRoom({ code: state.room.code, name: state.room.name });
 
         const current = await getCurrentTrack(state.room.id);
         if (cancelled || !current.track || !current.playback) return;
@@ -159,7 +164,9 @@ export function RoomScreen({ navigation, route }: Props): React.JSX.Element {
 
   const exit = useCallback(async () => {
     if (room && !isHost) await leaveRoom(room.id).catch(() => undefined);
-    navigation.navigate('Home');
+    // Tabs is the only thing under a room, so popping to the root lands there
+    // on whichever tab was last open.
+    navigation.popToTop();
   }, [isHost, navigation, room]);
 
   if (joining) {

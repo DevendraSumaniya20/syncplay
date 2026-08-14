@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { StyleSheet, Text } from 'react-native';
 import { Banner } from '../../components/ui/Banner';
 import { Button } from '../../components/ui/Button';
 import { Screen } from '../../components/ui/Screen';
 import { TextField } from '../../components/ui/TextField';
 import { color, font, space } from '../../theme';
-import type { RootStackParamList } from '../../app/navigation/types';
+import { APP_ROUTES, TAB_ROUTES } from '../../app/navigation/routes';
+import type { TabScreenProps } from '../../app/navigation/types';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'JoinRoom'>;
+type Props = TabScreenProps<typeof TAB_ROUTES.join>;
 
 export function JoinRoomScreen({ navigation }: Props): React.JSX.Element {
   const [code, setCode] = useState('');
@@ -21,7 +21,8 @@ export function JoinRoomScreen({ navigation }: Props): React.JSX.Element {
       return;
     }
     setError(null);
-    navigation.replace('Room', { code: normalized });
+    setCode('');
+    navigation.navigate(APP_ROUTES.room, { code: normalized });
   };
 
   return (
