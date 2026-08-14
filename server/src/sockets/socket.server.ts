@@ -3,6 +3,7 @@ import { createAdapter } from '@socket.io/redis-adapter';
 import { Server as IOServer } from 'socket.io';
 import { env } from '../config/env';
 import { registerChatHandlers } from '../modules/chat/chat.socket';
+import { registerDirectMessageHandlers } from '../modules/messages/dm.socket';
 import { registerPlaybackHandlers } from '../modules/playback/playback.socket';
 import { registerRequestHandlers } from '../modules/requests/request.socket';
 import { registerRoomHandlers } from '../modules/rooms/room.socket';
@@ -49,6 +50,7 @@ export function createSocketServer(httpServer: HttpServer): AppServer {
     registerRoomHandlers(io as AppServer, socket);
     registerPlaybackHandlers(io as AppServer, socket);
     registerChatHandlers(io as AppServer, socket);
+    registerDirectMessageHandlers(io as AppServer, socket);
     registerRequestHandlers(io as AppServer, socket);
 
     socket.on('disconnect', reason => {

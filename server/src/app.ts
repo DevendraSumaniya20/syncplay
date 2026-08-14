@@ -5,6 +5,7 @@ import pinoHttp from 'pino-http';
 import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/error';
 import { authRouter } from './modules/auth/auth.routes';
+import { conversationRouter } from './modules/messages/dm.routes';
 import { roomRouter } from './modules/rooms/room.routes';
 import { feedRouter, friendRequestRouter, userRouter } from './modules/social/follow.routes';
 import { AVATAR_DIR, AVATAR_URL_PREFIX } from './modules/users/avatar.upload';
@@ -49,6 +50,7 @@ export function createApp(): Express {
   app.use('/api/v1/rooms', roomRouter);
   app.use('/api/v1/users', userRouter);
   app.use('/api/v1/friend-requests', friendRequestRouter);
+  app.use('/api/v1/conversations', conversationRouter);
   app.use('/api/v1/feed', feedRouter);
 
   /*
