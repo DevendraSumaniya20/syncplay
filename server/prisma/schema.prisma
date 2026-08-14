@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  avatarUrl    String?  @map("avatar_url")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  hostedRooms Room[]       @relation("RoomHost")
+  memberships RoomMember[]
+
+  @@map("users")
+}
+
+enum RoomStatus {
+  active
+  ended
+
+  @@map("room_status")
+}
+
+model Room {
+  id         String     @id @default(uuid())
+  code       String     @unique
+  name       String
+  hostUserId String     @map("host_user_id")
+  status     RoomStatus @default(active)
+  isPrivate  Boolean    @default(true) @map("is_private")
+  maxUsers   Int        @default(10) @map("max_users")
+  createdAt  DateTime   @default(now()) @map("created_at")
+  updatedAt  DateTime   @updatedAt @map("updated_at")
+
+  host    User         @relation("RoomHost", fields: [hostUserId], references: [id], onDelete: Cascade)
+  members RoomMember[]
+  history RoomHistory[]
+
+  @@index([status])
+  @@map("rooms")
+}
+
+enum MemberRole {
+  host
+  member
+
+  @@map("member_role")
+}
+
+model RoomMember {
+  id         String     @id @default(uuid())
+  roomId     String     @map("room_id")
+  userId     String     @map("user_id")
+  role       MemberRole @default(member)
+  joinedAt   DateTime   @default(now()) @map("joined_at")
+  lastSeenAt DateTime   @default(now()) @map("last_seen_at")
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([userId])
+  @@map("room_members")
+}
+
+enum TrackSource {
+  youtube
+  spotify
+  other
+
+  @@map("track_source")
+}
+
+model Track {
+  id         String      @id @default(uuid())
+  source     TrackSource
+  externalId String      @map("external_id")
+  title      String
+  artist     String?
+  artworkUrl String?     @map("artwork_url")
+  duration   Float?
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  history RoomHistory[]
+
+  @@unique([source, externalId])
+  @@map("tracks")
+}
+
+model RoomHistory {
+  id        String    @id @default(uuid())
+  roomId    String    @map("room_id")
+  trackId   String    @map("track_id")
+  startedAt DateTime  @default(now()) @map("started_at")
+  endedAt   DateTime? @map("ended_at")
+
+  room  Room  @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  track Track @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@index([roomId])
+  @@map("room_history")
+}
