@@ -12,9 +12,11 @@ import { Avatar } from '../../components/ui/Avatar';
 import { Banner } from '../../components/ui/Banner';
 import { Screen } from '../../components/ui/Screen';
 import { errorMessage } from '../../services/api/client';
+import * as messagesApi from '../../services/api/messages';
 import * as usersApi from '../../services/api/users';
 import { getSocket } from '../../services/socket/socket';
 import { color, radius, space, type } from '../../theme';
+import { APP_ROUTES } from '../../app/navigation/routes';
 import type { AppScreenProps } from '../../app/navigation/types';
 import type { FriendRequest, FriendSummary, UserSearchResult } from '../../types/api';
 
@@ -111,6 +113,25 @@ export function FriendsScreen({ navigation }: Props): React.JSX.Element {
       }
     },
     [],
+  );
+
+  const openChat = useCallback(
+    async (friend: FriendSummary) => {
+      setPendingIds(current => [...current, friend.id]);
+      try {
+        // The thread may not exist yet; opening it is what creates it.
+        const conversation = await messagesApi.openConversation(friend.id);
+        navigation.navigate(APP_ROUTES.chat, {
+          conversationId: conversation.id,
+          user: conversation.user,
+        });
+      } catch (err) {
+        setError(errorMessage(err, 'Could not open that conversation'));
+      } finally {
+        setPendingIds(current => current.filter(id => id !== friend.id));
+      }
+    },
+    [navigation],
   );
 
   const add = useCallback(async (user: UserSearchResult) => {
@@ -232,6 +253,12 @@ export function FriendsScreen({ navigation }: Props): React.JSX.Element {
                   </Text>
                 ) : null}
               </View>
+              {/* A friendship that leads nowhere is just a number on a profile. */}
+              <Action
+                label="Message"
+                disabled={pendingIds.includes(item.id)}
+                onPress={() => void openChat(item)}
+              />
             </View>
           )}
         />

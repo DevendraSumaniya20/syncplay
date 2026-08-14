@@ -6,7 +6,7 @@ import { TabIcon, type TabIconName } from '../../components/ui/TabIcon';
 import { HomeScreen } from '../../screens/home/HomeScreen';
 import { CreateRoomScreen } from '../../screens/create-room/CreateRoomScreen';
 import { JoinRoomScreen } from '../../screens/join-room/JoinRoomScreen';
-import { RecentScreen } from '../../screens/recent/RecentScreen';
+import { ConversationsScreen } from '../../screens/chat/ConversationsScreen';
 import { ProfileScreen } from '../../screens/profile/ProfileScreen';
 import { color, type } from '../../theme';
 import { TAB_LABELS, TAB_ROUTES } from './routes';
@@ -18,7 +18,7 @@ const ICONS: Record<keyof TabParamList, TabIconName> = {
   [TAB_ROUTES.home]: 'home',
   [TAB_ROUTES.create]: 'create',
   [TAB_ROUTES.join]: 'join',
-  [TAB_ROUTES.recent]: 'recent',
+  [TAB_ROUTES.messages]: 'messages',
   [TAB_ROUTES.profile]: 'profile',
 };
 
@@ -68,7 +68,7 @@ export function BottomTabs(): React.JSX.Element {
       <Tab.Screen name={TAB_ROUTES.home} component={HomeScreen} />
       <Tab.Screen name={TAB_ROUTES.create} component={CreateRoomScreen} />
       <Tab.Screen name={TAB_ROUTES.join} component={JoinRoomScreen} />
-      <Tab.Screen name={TAB_ROUTES.recent} component={RecentScreen} />
+      <Tab.Screen name={TAB_ROUTES.messages} component={ConversationsScreen} />
       <Tab.Screen name={TAB_ROUTES.profile} component={ProfileScreen} />
     </Tab.Navigator>
   );

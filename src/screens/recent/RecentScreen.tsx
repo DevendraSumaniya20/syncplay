@@ -4,10 +4,10 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../../components/ui/Screen';
 import { clearRecentRooms, loadRecentRooms, type RecentRoom } from '../../services/storage';
 import { color, radius, space, type } from '../../theme';
-import { APP_ROUTES, TAB_ROUTES } from '../../app/navigation/routes';
-import type { TabScreenProps } from '../../app/navigation/types';
+import { APP_ROUTES } from '../../app/navigation/routes';
+import type { AppScreenProps } from '../../app/navigation/types';
 
-type Props = TabScreenProps<typeof TAB_ROUTES.recent>;
+type Props = AppScreenProps<'Recent'>;
 
 /**
  * Rooms this device has been in. The server keeps no history — a room is a
@@ -36,11 +36,20 @@ export function RecentScreen({ navigation }: Props): React.JSX.Element {
   }, []);
 
   return (
-    <Screen inTabs>
+    <Screen>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.eyebrow}>On this device</Text>
-          <Text style={styles.title}>Recent rooms</Text>
+        <View style={styles.headerLeft}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            onPress={() => navigation.goBack()}
+            hitSlop={12}>
+            <Text style={styles.back}>‹</Text>
+          </Pressable>
+          <View>
+            <Text style={styles.eyebrow}>On this device</Text>
+            <Text style={styles.title}>Recent rooms</Text>
+          </View>
         </View>
 
         {rooms.length > 0 ? (
@@ -107,10 +116,12 @@ function relativeTime(iso: string): string {
 const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: space.lg,
   },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  back: { fontFamily: type.body.fontFamily, fontSize: 32, lineHeight: 34, color: color.bone },
   eyebrow: {
     fontFamily: type.timecode.fontFamily,
     fontSize: 10,

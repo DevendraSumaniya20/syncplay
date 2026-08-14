@@ -13,12 +13,19 @@ export const AUTH_ROUTES = {
   signUp: 'SignUp',
 } as const;
 
-/** The five bottom tabs. */
+/**
+ * The five bottom tabs.
+ *
+ * Five is the ceiling: a sixth would squeeze each label past what fits at this
+ * type size, and a tab bar of clipped words is worse than one fewer tab. Recent
+ * rooms lost the slot to Messages and is reached from Home instead — it is
+ * something you look up occasionally, not somewhere you live.
+ */
 export const TAB_ROUTES = {
   home: 'HomeTab',
   create: 'CreateTab',
   join: 'JoinTab',
-  recent: 'RecentTab',
+  messages: 'MessagesTab',
   profile: 'ProfileTab',
 } as const;
 
@@ -27,6 +34,8 @@ export const APP_ROUTES = {
   tabs: 'Tabs',
   room: 'Room',
   friends: 'Friends',
+  chat: 'Chat',
+  recent: 'Recent',
 } as const;
 
 /** The two flows the root switches between. */
@@ -43,6 +52,6 @@ export const TAB_LABELS = {
   [TAB_ROUTES.home]: 'Home',
   [TAB_ROUTES.create]: 'Create',
   [TAB_ROUTES.join]: 'Join',
-  [TAB_ROUTES.recent]: 'Recent',
+  [TAB_ROUTES.messages]: 'Chats',
   [TAB_ROUTES.profile]: 'Profile',
 } as const;

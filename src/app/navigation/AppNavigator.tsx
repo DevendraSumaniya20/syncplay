@@ -1,6 +1,8 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { ChatScreen } from '../../screens/chat/ChatScreen';
 import { FriendsScreen } from '../../screens/friends/FriendsScreen';
+import { RecentScreen } from '../../screens/recent/RecentScreen';
 import { RoomScreen } from '../../screens/room/RoomScreen';
 import { BottomTabs } from './BottomTabs';
 import { APP_ROUTES } from './routes';
@@ -25,6 +27,8 @@ export function AppNavigator(): React.JSX.Element {
         options={{ animation: 'slide_from_bottom' }}
       />
       <Stack.Screen name={APP_ROUTES.friends} component={FriendsScreen} />
+      <Stack.Screen name={APP_ROUTES.recent} component={RecentScreen} />
+      <Stack.Screen name={APP_ROUTES.chat} component={ChatScreen} />
     </Stack.Navigator>
   );
 }

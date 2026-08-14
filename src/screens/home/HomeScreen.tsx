@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../../components/ui/Screen';
 import { useAuthStore } from '../../store/auth';
 import { color, radius, space, type } from '../../theme';
-import { TAB_ROUTES } from '../../app/navigation/routes';
+import { APP_ROUTES, TAB_ROUTES } from '../../app/navigation/routes';
 import type { TabScreenProps } from '../../app/navigation/types';
 
 type Props = TabScreenProps<typeof TAB_ROUTES.home>;
@@ -41,6 +41,14 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
           detail="Six characters from whoever invited you"
           onPress={() => navigation.navigate(TAB_ROUTES.join)}
         />
+
+        {/* Not a tab: something you look up occasionally, not somewhere you live. */}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => navigation.navigate(APP_ROUTES.recent)}
+          style={({ pressed }) => [styles.recentLink, pressed && styles.pressed]}>
+          <Text style={styles.recentLabel}>Recent rooms</Text>
+        </Pressable>
       </View>
     </Screen>
   );
@@ -97,5 +105,7 @@ const styles = StyleSheet.create({
   stripTitle: { ...type.label, fontSize: 12, color: color.bone },
   stripDetail: { ...type.body, fontSize: 13, color: color.boneDim },
   chevron: { ...type.body, fontSize: 18, color: color.boneFaint },
+  recentLink: { alignItems: 'center', paddingVertical: space.md },
+  recentLabel: { ...type.label, color: color.boneDim },
   pressed: { opacity: 0.7 },
 });
