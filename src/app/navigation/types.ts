@@ -13,7 +13,7 @@ export type TabParamList = {
   HomeTab: undefined;
   CreateTab: undefined;
   JoinTab: undefined;
-  RecentTab: undefined;
+  MessagesTab: undefined;
   ProfileTab: undefined;
 };
 
@@ -25,6 +25,15 @@ export type AppStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList>;
   Room: { code: string };
   Friends: undefined;
+  Recent: undefined;
+  /**
+   * The other person travels with the route so the header renders before the
+   * first fetch returns — a chat that opens with a blank name reads as broken.
+   */
+  Chat: {
+    conversationId: string;
+    user: { id: string; name: string; avatarUrl: string | null };
+  };
 };
 
 /** The root only ever chooses a flow — it holds no screens of its own. */

@@ -18,7 +18,8 @@
     "status:watch": "tsx scripts/status.ts --watch",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "test:dm": "tsx scripts/dm-e2e.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.2.1",
