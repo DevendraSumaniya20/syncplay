@@ -8,6 +8,21 @@ require Pod::Executable.execute_command('node', ['-p',
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
+# react-native-permissions ships every handler; this compiles only the ones the
+# app asks for. Anything left in the list is a permission App Review will ask
+# us to justify, so the list stays exactly as long as the features that need it:
+# a camera and a photo library, for choosing an avatar.
+require Pod::Executable.execute_command('node', ['-p',
+  'require.resolve(
+    "react-native-permissions/scripts/setup.rb",
+    {paths: [process.argv[1]]},
+  )', __dir__]).strip
+
+setup_permissions([
+  'Camera',
+  'PhotoLibrary',
+])
+
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
   Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green

@@ -26,6 +26,7 @@ export const TAB_ROUTES = {
 export const APP_ROUTES = {
   tabs: 'Tabs',
   room: 'Room',
+  friends: 'Friends',
 } as const;
 
 /** The two flows the root switches between. */
