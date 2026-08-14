@@ -12,7 +12,7 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
   const user = useAuthStore(state => state.user);
 
   return (
-    <Screen>
+    <Screen inTabs>
       <View style={styles.header}>
         <Text style={styles.eyebrow}>Signed in</Text>
         <Text style={styles.name}>{user?.name ?? ''}</Text>

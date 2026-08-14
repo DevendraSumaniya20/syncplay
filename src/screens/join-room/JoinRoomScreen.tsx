@@ -29,7 +29,7 @@ export function JoinRoomScreen({ navigation }: Props): React.JSX.Element {
   };
 
   return (
-    <Screen>
+    <Screen inTabs>
       <Text style={styles.title}>Enter the code</Text>
       <Text style={styles.sub}>
         Ask the host — it is at the top of their room screen, under the name.
