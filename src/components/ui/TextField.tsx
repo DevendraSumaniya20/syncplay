@@ -1,17 +1,23 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { color, font, label as labelStyle, radius, space } from '../../theme';
+import { color, label as labelStyle, radius, space, type } from '../../theme';
 
 interface TextFieldProps extends TextInputProps {
   label: string;
   hint?: string;
-  /** Room codes and timecodes read better in mono, widely tracked. */
+  error?: string;
+  /** Timecodes and codes read better in mono, widely tracked. */
   mono?: boolean;
 }
 
+/**
+ * The label sits above the field, never inside it. A placeholder doing double
+ * duty as a label takes the question away exactly when it is being answered.
+ */
 export function TextField({
   label,
   hint,
+  error,
   mono = false,
   style,
   ...inputProps
@@ -32,9 +38,16 @@ export function TextField({
           inputProps.onBlur?.(event);
         }}
         placeholderTextColor={color.boneFaint}
-        style={[styles.input, mono && styles.inputMono, focused && styles.inputFocused, style]}
+        style={[
+          styles.input,
+          mono && styles.inputMono,
+          focused && styles.inputFocused,
+          Boolean(error) && styles.inputError,
+          style,
+        ]}
       />
-      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {hint && !error ? <Text style={styles.hint}>{hint}</Text> : null}
     </View>
   );
 }
@@ -47,23 +60,31 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: color.line,
-    backgroundColor: color.panel,
+    backgroundColor: color.panelRaised,
     paddingHorizontal: space.md,
     color: color.bone,
-    fontFamily: font.sans,
+    fontFamily: type.body.fontFamily,
     fontSize: 16,
   },
   inputMono: {
-    fontFamily: font.mono,
-    fontSize: 22,
-    letterSpacing: 6,
+    fontFamily: type.code.fontFamily,
+    fontSize: type.code.fontSize,
+    letterSpacing: type.code.letterSpacing,
     textAlign: 'center',
   },
-  inputFocused: { borderColor: color.amber },
+  // Focus is warm: this device is the one doing the typing.
+  inputFocused: { borderColor: color.you },
+  inputError: { borderColor: color.alert },
+  error: {
+    marginTop: space.sm,
+    ...type.body,
+    fontSize: 13,
+    color: color.alert,
+  },
   hint: {
     marginTop: space.sm,
+    ...type.body,
+    fontSize: 13,
     color: color.boneFaint,
-    fontFamily: font.sans,
-    fontSize: 12,
   },
 });

@@ -1,9 +1,8 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Button } from '../../components/ui/Button';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../../components/ui/Screen';
 import { useAuthStore } from '../../store/auth';
-import { color, font, space } from '../../theme';
+import { color, radius, space, type } from '../../theme';
 import { TAB_ROUTES } from '../../app/navigation/routes';
 import type { TabScreenProps } from '../../app/navigation/types';
 
@@ -27,15 +26,19 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
       </View>
 
       {/*
-        These two buttons are also tabs. Keeping them here is not duplication:
-        the tab bar is how you switch tasks, and this is how the empty-handed
-        first launch tells you what the app is for.
+        Two strips rather than a card grid. The choice here is binary, and a grid
+        would imply browsing that does not exist — there is nothing to look
+        through, only two ways in.
       */}
-      <View style={styles.actions}>
-        <Button label="Create a room" onPress={() => navigation.navigate(TAB_ROUTES.create)} />
-        <Button
-          label="Join with a code"
-          variant="secondary"
+      <View style={styles.strips}>
+        <Strip
+          title="Create a room"
+          detail="You run the transport"
+          onPress={() => navigation.navigate(TAB_ROUTES.create)}
+        />
+        <Strip
+          title="Join with a code"
+          detail="Six characters from whoever invited you"
           onPress={() => navigation.navigate(TAB_ROUTES.join)}
         />
       </View>
@@ -43,38 +46,56 @@ export function HomeScreen({ navigation }: Props): React.JSX.Element {
   );
 }
 
+function Strip({
+  title,
+  detail,
+  onPress,
+}: {
+  title: string;
+  detail: string;
+  onPress: () => void;
+}): React.JSX.Element {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${detail}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.strip, pressed && styles.pressed]}>
+      <View style={styles.stripText}>
+        <Text style={styles.stripTitle}>{title}</Text>
+        <Text style={styles.stripDetail}>{detail}</Text>
+      </View>
+      <Text style={styles.chevron}>→</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   header: { paddingVertical: space.lg },
-  eyebrow: {
-    fontFamily: font.mono,
-    fontSize: 10,
-    letterSpacing: 1.8,
-    textTransform: 'uppercase',
-    color: color.boneFaint,
-  },
-  name: {
-    marginTop: space.xs,
-    fontFamily: font.sansMedium,
-    fontSize: 18,
-    fontWeight: '600',
-    color: color.bone,
-  },
+  eyebrow: { ...type.label, fontSize: 10, letterSpacing: 1.8, color: color.boneFaint },
+  name: { ...type.title, marginTop: space.xs, color: color.bone },
+
   body: { flex: 1, justifyContent: 'center' },
-  headline: {
-    fontFamily: font.sansMedium,
-    fontSize: 34,
-    lineHeight: 40,
-    fontWeight: '700',
-    letterSpacing: -1.2,
-    color: color.bone,
+  headline: { ...type.display, color: color.bone },
+  sub: { ...type.body, marginTop: space.md, color: color.boneDim, maxWidth: 320 },
+
+  strips: { gap: space.sm, paddingBottom: space.lg },
+  strip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    paddingVertical: space.md,
+    paddingRight: space.md,
+    paddingLeft: space.md,
+    borderRadius: radius.md,
+    backgroundColor: color.panelRaised,
+    // The cool edge: stepping into a room is joining something shared.
+    borderLeftWidth: 3,
+    borderLeftColor: color.room,
   },
-  sub: {
-    marginTop: space.md,
-    fontFamily: font.sans,
-    fontSize: 15,
-    lineHeight: 22,
-    color: color.boneDim,
-    maxWidth: 320,
-  },
-  actions: { gap: space.md, paddingBottom: space.lg },
+  stripText: { flex: 1, gap: 2 },
+  stripTitle: { ...type.label, fontSize: 12, color: color.bone },
+  stripDetail: { ...type.body, fontSize: 13, color: color.boneDim },
+  chevron: { ...type.body, fontSize: 18, color: color.boneFaint },
+  pressed: { opacity: 0.7 },
 });

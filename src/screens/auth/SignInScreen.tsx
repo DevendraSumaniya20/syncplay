@@ -7,7 +7,7 @@ import { Screen } from '../../components/ui/Screen';
 import { TextField } from '../../components/ui/TextField';
 import { errorMessage } from '../../services/api/client';
 import { useAuthStore } from '../../store/auth';
-import { color, font, space } from '../../theme';
+import { color, space, type } from '../../theme';
 import { AUTH_ROUTES } from '../../app/navigation/routes';
 import type { AuthStackParamList } from '../../app/navigation/types';
 
@@ -75,21 +75,10 @@ export function SignInScreen({ navigation }: Props): React.JSX.Element {
 const styles = StyleSheet.create({
   flex: { flex: 1, justifyContent: 'center' },
   masthead: { marginBottom: space.xxl },
-  eyebrow: {
-    fontFamily: font.mono,
-    fontSize: 11,
-    letterSpacing: 2.4,
-    textTransform: 'uppercase',
-    color: color.amber,
-    marginBottom: space.sm,
-  },
-  wordmark: {
-    fontFamily: font.sansMedium,
-    fontSize: 44,
-    fontWeight: '700',
-    letterSpacing: -1.6,
-    color: color.bone,
-  },
+  // Cool: the promise is about the room, not about this phone.
+  eyebrow: { ...type.label, letterSpacing: 2.4, color: color.room, marginBottom: space.sm },
+  // The one place the app raises its voice.
+  wordmark: { ...type.wordmark, color: color.bone },
   altAction: { marginTop: space.lg, alignItems: 'center', paddingVertical: space.sm },
-  altText: { fontFamily: font.sans, fontSize: 14, color: color.boneDim },
+  altText: { ...type.body, fontSize: 14, color: color.boneDim },
 });

@@ -3,7 +3,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../../components/ui/Screen';
 import { clearRecentRooms, loadRecentRooms, type RecentRoom } from '../../services/storage';
-import { color, font, radius, space } from '../../theme';
+import { color, radius, space, type } from '../../theme';
 import { APP_ROUTES, TAB_ROUTES } from '../../app/navigation/routes';
 import type { TabScreenProps } from '../../app/navigation/types';
 
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.lg,
   },
   eyebrow: {
-    fontFamily: font.mono,
+    fontFamily: type.timecode.fontFamily,
     fontSize: 10,
     letterSpacing: 1.8,
     textTransform: 'uppercase',
@@ -120,14 +120,14 @@ const styles = StyleSheet.create({
   },
   title: {
     marginTop: space.xs,
-    fontFamily: font.sansMedium,
+    fontFamily: type.display.fontFamily,
     fontSize: 26,
     fontWeight: '700',
     letterSpacing: -0.6,
     color: color.bone,
   },
   clear: {
-    fontFamily: font.mono,
+    fontFamily: type.timecode.fontFamily,
     fontSize: 11,
     letterSpacing: 1.4,
     textTransform: 'uppercase',
@@ -147,30 +147,30 @@ const styles = StyleSheet.create({
   },
   rowText: { flex: 1, gap: space.xs },
   roomName: {
-    fontFamily: font.sansMedium,
+    fontFamily: type.display.fontFamily,
     fontSize: 16,
     fontWeight: '600',
     color: color.bone,
   },
   meta: {
-    fontFamily: font.mono,
+    fontFamily: type.timecode.fontFamily,
     fontSize: 11,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     color: color.boneFaint,
   },
-  chevron: { fontFamily: font.sans, fontSize: 22, color: color.boneFaint },
+  chevron: { fontFamily: type.body.fontFamily, fontSize: 22, color: color.boneFaint },
 
   emptyWrap: { flexGrow: 1, justifyContent: 'center' },
   empty: { gap: space.sm, paddingBottom: space.xxl },
   emptyTitle: {
-    fontFamily: font.sansMedium,
+    fontFamily: type.display.fontFamily,
     fontSize: 20,
     fontWeight: '600',
     color: color.bone,
   },
   emptyBody: {
-    fontFamily: font.sans,
+    fontFamily: type.body.fontFamily,
     fontSize: 15,
     lineHeight: 22,
     color: color.boneDim,
