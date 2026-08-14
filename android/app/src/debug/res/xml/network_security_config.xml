@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug builds only — this file shadows the one in src/main/res, and never
+  reaches a release APK.
+
+  During development the server's address is whatever DHCP handed the laptop
+  that morning, so pinning a list of IPs means the app breaks on a new network
+  with a misleading "CLEARTEXT communication not permitted". Debug builds
+  therefore allow plain HTTP anywhere; the release config in src/main/res stays
+  strict and is what ships.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
