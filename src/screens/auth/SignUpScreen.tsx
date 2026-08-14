@@ -8,9 +8,9 @@ import { TextField } from '../../components/ui/TextField';
 import { errorMessage } from '../../services/api/client';
 import { useAuthStore } from '../../store/auth';
 import { color, font, space } from '../../theme';
-import type { RootStackParamList } from '../../app/navigation/types';
+import type { AuthStackParamList } from '../../app/navigation/types';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'SignUp'>;
+type Props = NativeStackScreenProps<AuthStackParamList, 'SignUp'>;
 
 export function SignUpScreen({ navigation }: Props): React.JSX.Element {
   const signUp = useAuthStore(state => state.signUp);

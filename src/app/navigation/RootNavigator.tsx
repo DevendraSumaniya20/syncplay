@@ -2,15 +2,12 @@ import React, { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { NavigationContainer, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { SignInScreen } from '../../screens/auth/SignInScreen';
-import { SignUpScreen } from '../../screens/auth/SignUpScreen';
-import { HomeScreen } from '../../screens/home/HomeScreen';
-import { CreateRoomScreen } from '../../screens/create-room/CreateRoomScreen';
-import { JoinRoomScreen } from '../../screens/join-room/JoinRoomScreen';
-import { RoomScreen } from '../../screens/room/RoomScreen';
 import { setSessionLostHandler } from '../../services/api/client';
 import { useAuthStore } from '../../store/auth';
 import { color, font } from '../../theme';
+import { AppNavigator } from './AppNavigator';
+import { AuthNavigator } from './AuthNavigator';
+import { ROOT_ROUTES } from './routes';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -33,6 +30,13 @@ const navigationTheme: Theme = {
   },
 };
 
+/**
+ * Chooses a flow, and nothing else.
+ *
+ * The two flows are mounted conditionally rather than navigated between, so
+ * signing out cannot leave a room screen — and its socket — alive underneath
+ * the sign-in form. Losing the session unmounts the whole signed-in tree.
+ */
 export function RootNavigator(): React.JSX.Element {
   const user = useAuthStore(state => state.user);
   const isRestoring = useAuthStore(state => state.isRestoring);
@@ -54,19 +58,11 @@ export function RootNavigator(): React.JSX.Element {
 
   return (
     <NavigationContainer theme={navigationTheme}>
-      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'fade_from_bottom' }}>
+      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
         {user ? (
-          <Stack.Group>
-            <Stack.Screen name="Home" component={HomeScreen} />
-            <Stack.Screen name="CreateRoom" component={CreateRoomScreen} />
-            <Stack.Screen name="JoinRoom" component={JoinRoomScreen} />
-            <Stack.Screen name="Room" component={RoomScreen} />
-          </Stack.Group>
+          <Stack.Screen name={ROOT_ROUTES.app} component={AppNavigator} />
         ) : (
-          <Stack.Group>
-            <Stack.Screen name="SignIn" component={SignInScreen} />
-            <Stack.Screen name="SignUp" component={SignUpScreen} />
-          </Stack.Group>
+          <Stack.Screen name={ROOT_ROUTES.auth} component={AuthNavigator} />
         )}
       </Stack.Navigator>
     </NavigationContainer>

@@ -8,9 +8,10 @@ import { TextField } from '../../components/ui/TextField';
 import { errorMessage } from '../../services/api/client';
 import { useAuthStore } from '../../store/auth';
 import { color, font, space } from '../../theme';
-import type { RootStackParamList } from '../../app/navigation/types';
+import { AUTH_ROUTES } from '../../app/navigation/routes';
+import type { AuthStackParamList } from '../../app/navigation/types';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'SignIn'>;
+type Props = NativeStackScreenProps<AuthStackParamList, 'SignIn'>;
 
 export function SignInScreen({ navigation }: Props): React.JSX.Element {
   const signIn = useAuthStore(state => state.signIn);
@@ -63,7 +64,7 @@ export function SignInScreen({ navigation }: Props): React.JSX.Element {
 
         <Button label="Sign in" onPress={submit} loading={busy} />
 
-        <Pressable style={styles.altAction} onPress={() => navigation.navigate('SignUp')}>
+        <Pressable style={styles.altAction} onPress={() => navigation.navigate(AUTH_ROUTES.signUp)}>
           <Text style={styles.altText}>No account yet? Create one</Text>
         </Pressable>
       </KeyboardAvoidingView>

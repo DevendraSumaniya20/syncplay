@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Banner } from '../../components/ui/Banner';
 import { Button } from '../../components/ui/Button';
@@ -8,9 +7,10 @@ import { TextField } from '../../components/ui/TextField';
 import { errorMessage } from '../../services/api/client';
 import { createRoom } from '../../services/api/rooms';
 import { color, font, label as labelStyle, radius, space } from '../../theme';
-import type { RootStackParamList } from '../../app/navigation/types';
+import { APP_ROUTES, TAB_ROUTES } from '../../app/navigation/routes';
+import type { TabScreenProps } from '../../app/navigation/types';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'CreateRoom'>;
+type Props = TabScreenProps<typeof TAB_ROUTES.create>;
 
 export function CreateRoomScreen({ navigation }: Props): React.JSX.Element {
   const [name, setName] = useState('');
@@ -23,7 +23,11 @@ export function CreateRoomScreen({ navigation }: Props): React.JSX.Element {
     setBusy(true);
     try {
       const room = await createRoom(name.trim() || 'Listening room', isPrivate, 10);
-      navigation.replace('Room', { code: room.code });
+      // The tab stays behind the room, so clear it: coming back should offer a
+      // new room, not the name of one already made.
+      setName('');
+      setBusy(false);
+      navigation.navigate(APP_ROUTES.room, { code: room.code });
     } catch (err) {
       setError(errorMessage(err, 'Could not create the room'));
       setBusy(false);
