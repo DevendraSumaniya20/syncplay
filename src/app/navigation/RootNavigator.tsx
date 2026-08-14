@@ -4,7 +4,7 @@ import { NavigationContainer, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { setSessionLostHandler } from '../../services/api/client';
 import { useAuthStore } from '../../store/auth';
-import { color, font } from '../../theme';
+import { color, type } from '../../theme';
 import { AppNavigator } from './AppNavigator';
 import { AuthNavigator } from './AuthNavigator';
 import { ROOT_ROUTES } from './routes';
@@ -15,18 +15,18 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const navigationTheme: Theme = {
   dark: true,
   colors: {
-    primary: color.amber,
+    primary: color.you,
     background: color.ink,
     card: color.ink,
     text: color.bone,
     border: color.line,
-    notification: color.amber,
+    notification: color.you,
   },
   fonts: {
-    regular: { fontFamily: font.sans, fontWeight: '400' },
-    medium: { fontFamily: font.sansMedium, fontWeight: '500' },
-    bold: { fontFamily: font.sansMedium, fontWeight: '700' },
-    heavy: { fontFamily: font.sansMedium, fontWeight: '800' },
+    regular: { fontFamily: type.body.fontFamily, fontWeight: '400' },
+    medium: { fontFamily: type.display.fontFamily, fontWeight: '500' },
+    bold: { fontFamily: type.display.fontFamily, fontWeight: '700' },
+    heavy: { fontFamily: type.display.fontFamily, fontWeight: '800' },
   },
 };
 
@@ -51,7 +51,7 @@ export function RootNavigator(): React.JSX.Element {
   if (isRestoring) {
     return (
       <View style={styles.splash}>
-        <ActivityIndicator color={color.amber} />
+        <ActivityIndicator color={color.you} />
       </View>
     );
   }

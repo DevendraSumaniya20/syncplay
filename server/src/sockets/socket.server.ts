@@ -2,11 +2,14 @@ import type { Server as HttpServer } from 'node:http';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { Server as IOServer } from 'socket.io';
 import { env } from '../config/env';
+import { registerChatHandlers } from '../modules/chat/chat.socket';
 import { registerPlaybackHandlers } from '../modules/playback/playback.socket';
+import { registerRequestHandlers } from '../modules/requests/request.socket';
 import { registerRoomHandlers } from '../modules/rooms/room.socket';
 import { redisPub, redisSub } from '../redis/client';
 import { logger } from '../utils/logger';
 import { socketAuthMiddleware } from './socket.auth';
+import { userChannel } from './socket.events';
 import { startSyncTicker } from './sync.ticker';
 import type { AppServer, AppSocket } from './socket.types';
 
@@ -31,6 +34,10 @@ export function createSocketServer(httpServer: HttpServer): AppServer {
   io.on('connection', (socket: AppSocket) => {
     logger.info(`connected    ${socket.user?.name ?? 'unknown'}  (${socket.id})`);
 
+    // Joined before any room, so the server can reach this person whether or
+    // not they are currently listening to anything.
+    if (socket.user) void socket.join(userChannel(socket.user.id));
+
     // Round-trip clock probe: the client uses this to estimate network latency
     // and server-clock offset before applying any playback position.
     socket.on('time:ping', (clientSentAt, ack) => {
@@ -41,6 +48,8 @@ export function createSocketServer(httpServer: HttpServer): AppServer {
 
     registerRoomHandlers(io as AppServer, socket);
     registerPlaybackHandlers(io as AppServer, socket);
+    registerChatHandlers(io as AppServer, socket);
+    registerRequestHandlers(io as AppServer, socket);
 
     socket.on('disconnect', reason => {
       logger.info(`disconnected ${socket.user?.name ?? 'unknown'}  (${reason})`);

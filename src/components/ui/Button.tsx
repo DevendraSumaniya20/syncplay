@@ -7,7 +7,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { color, font, radius, space } from '../../theme';
+import { color, radius, space, type } from '../../theme';
 
 interface ButtonProps {
   label: string;
@@ -18,6 +18,10 @@ interface ButtonProps {
   style?: StyleProp<ViewStyle>;
 }
 
+/**
+ * Primary is warm because a primary action is always this device acting. The
+ * cool accent belongs to the room and is never a button.
+ */
 export function Button({
   label,
   onPress,
@@ -44,7 +48,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={variant === 'primary' ? color.ink : color.bone} size="small" />
       ) : (
-        <Text style={[styles.label, variant === 'primary' ? styles.labelOnAmber : styles.labelBone]}>
+        <Text style={[styles.label, variant === 'primary' ? styles.labelOnWarm : styles.labelBone]}>
           {label}
         </Text>
       )}
@@ -60,17 +64,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: space.lg,
   },
-  primary: { backgroundColor: color.amber },
+  primary: { backgroundColor: color.you },
   secondary: { backgroundColor: color.panelRaised, borderWidth: 1, borderColor: color.line },
   ghost: { backgroundColor: 'transparent' },
   pressed: { opacity: 0.75 },
   disabled: { opacity: 0.4 },
-  label: {
-    fontFamily: font.mono,
-    fontSize: 13,
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-  },
-  labelOnAmber: { color: color.ink },
+  label: { ...type.label, fontSize: 12, letterSpacing: 1.4 },
+  labelOnWarm: { color: color.ink },
   labelBone: { color: color.bone },
 });

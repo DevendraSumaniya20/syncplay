@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, Vie
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
 import { TextField } from '../ui/TextField';
-import { color, font, radius, space } from '../../theme';
+import { color, radius, space, type } from '../../theme';
 import { parseYouTubeId } from '../../utils/youtube';
 
 interface TrackPickerSheetProps {
@@ -113,11 +113,11 @@ const styles = StyleSheet.create({
     backgroundColor: color.line,
     marginBottom: space.lg,
   },
-  title: { fontFamily: font.sansMedium, fontSize: 22, fontWeight: '700', color: color.bone },
+  title: { fontFamily: type.display.fontFamily, fontSize: 22, fontWeight: '700', color: color.bone },
   sub: {
     marginTop: space.xs,
     marginBottom: space.lg,
-    fontFamily: font.sans,
+    fontFamily: type.body.fontFamily,
     fontSize: 13,
     lineHeight: 19,
     color: color.boneDim,

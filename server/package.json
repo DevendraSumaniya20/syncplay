@@ -11,6 +11,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --import tsx --test \"src/**/*.test.ts\"",
     "test:e2e": "tsx scripts/sync-e2e.ts",
+    "test:social": "tsx scripts/social-e2e.ts",
     "test:qa": "tsx scripts/qa-e2e.ts",
     "status": "tsx scripts/status.ts",
     "status:watch": "tsx scripts/status.ts --watch",

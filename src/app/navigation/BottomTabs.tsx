@@ -7,7 +7,7 @@ import { CreateRoomScreen } from '../../screens/create-room/CreateRoomScreen';
 import { JoinRoomScreen } from '../../screens/join-room/JoinRoomScreen';
 import { RecentScreen } from '../../screens/recent/RecentScreen';
 import { ProfileScreen } from '../../screens/profile/ProfileScreen';
-import { color, font } from '../../theme';
+import { color, type } from '../../theme';
 import { TAB_LABELS, TAB_ROUTES } from './routes';
 import type { TabParamList } from './types';
 
@@ -40,7 +40,7 @@ export function BottomTabs(): React.JSX.Element {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: color.amber,
+        tabBarActiveTintColor: color.you,
         tabBarInactiveTintColor: color.boneFaint,
         tabBarStyle: styles.bar,
         tabBarLabelStyle: styles.label,
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   },
   item: { paddingVertical: 4 },
   label: {
-    fontFamily: font.mono,
+    fontFamily: type.timecode.fontFamily,
     fontSize: 10,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
